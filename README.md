@@ -22,12 +22,7 @@ Notas técnicas (el camino que funciona):
 - Para recompilar, matar antes el `dllhost.exe` que tenga la DLL cargada
   (`handle -p dllhost FFmpegThumbnailer.dll`, Sysinternals).
 
-## Consumo de memoria
-
-En la prueba realizada, el gasto de RAM llegó a un **pico de 254 MB**. Las
-miniaturas se procesan **en cola**, así que ese pico no se incrementa por
-muchas que haya en la carpeta: con más vídeos solo tarda más en completar
-la cola, sin que sea un problema de rendimiento.
+Probado con 20 clones HEVC 1440p en Explorer: 21 miniaturas en 3,4 s, máx. 1 `ffmpeg.exe` a la vez (pico 273 MB) + 23 MB de `dllhost` = 292,8 MB; en cola, el pico no crece con más ficheros, solo el tiempo.
 
 ## Requisitos
 
