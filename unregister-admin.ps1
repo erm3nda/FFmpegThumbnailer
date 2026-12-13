@@ -3,7 +3,7 @@
 # Ejecutar elevado (lo lanza desinstalar.ps1 o RunAs manual).
 param(
   [string]$DllPath,
-  [string[]]$Extensions = @('mp4')
+  [string[]]$Extensions = @('mp4','mov','mkv','m4v','webm','avi','wmv','mpg','mpeg','3gp','ts','m2ts')
 )
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot

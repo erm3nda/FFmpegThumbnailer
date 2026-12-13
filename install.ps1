@@ -3,7 +3,7 @@
 #   .\install.ps1                          -> solo .mp4
 #   .\install.ps1 -Extensions mp4,mkv,mov  -> varias extensiones
 param(
-  [string[]]$Extensions = @('mp4'),
+  [string[]]$Extensions = @('mp4','mov','mkv','m4v','webm','avi','wmv','mpg','mpeg','3gp','ts','m2ts'),
   [switch]$NoBuild
 )
 $ErrorActionPreference = 'Stop'

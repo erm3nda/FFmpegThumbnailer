@@ -1,9 +1,10 @@
 ﻿# FFmpegThumbnailer
 
-Proveedor de miniaturas para Explorer (`.mp4`) que usa `ffmpeg.exe` como
-subproceso externo y captura un fotograma por stdout. Windows sin códec HEVC
-no genera miniaturas para esos vídeos; FFmpeg sí los decodifica
-(~120 ms por miniatura, y Explorer cachea el resultado). Verificado: los 54
+Proveedor de miniaturas para Explorer (vídeo: `.mp4`, `.mov`, `.mkv`, `.m4v`,
+`.webm`, `.avi`, `.wmv`, `.mpg`, `.mpeg`, `.3gp`, `.ts`, `.m2ts`) que usa
+`ffmpeg.exe` como subproceso externo y captura un fotograma por stdout.
+Windows sin códec HEVC no genera miniaturas para esos vídeos; FFmpeg sí los
+decodifica (~120 ms por miniatura, y Explorer cachea el resultado). Verificado: los 54
 vídeos de una carpeta local enseñan miniatura, incluidos los 15 HEVC que
 antes salían como icono de VLC.
 
@@ -17,8 +18,16 @@ Notas técnicas (el camino que funciona):
 - El stream se vuelca **síncronamente** a un temporal en
   `C:\Users\Public\Documents\FFmpegThumbnailer\` (etiqueta baja: el host de
   miniaturas corre en low-integrity y no puede escribir en %TEMP%). Si supera
-  ~96 MB no se copia entero (un 9 GB tardaba ~1 min): solo los primeros 16 MB
-  (con el `mdat` recortado a lo presente) y el `moov` extraído de la cola.
+  ~96 MB **no se copia entero** (un 9 GB tardaba ~1 min solo en copiarse):
+  al temporal van solo los primeros 16 MB y el `moov` extraído de la cola
+  (la cola leída se amplía por pasos —16/64/256 MB— si el `moov` no cabe en
+  la primera, como en vídeos de horas),
+  con el tamaño del `mdat` parcheado a lo que hay en el temporal. Las offsets
+  de las muestras del `moov` no cambian (apuntan a la cabeza, que queda en su
+  sitio), así que `ffmpeg` abre el MP4/MOV recortado como si fuera el
+  original y la miniatura sale igual (~0,2 s). En contenedores sin `mdat`/`moov`
+  (mkv, avi, ts…) el temporal es solo esa cabeza, que es donde está el primer
+  fotograma.
 - FFmpeg recibe ese archivo, no un pipe por stdin desde otro hilo (eso
   deadlockea en el surrogate); la imagen vuelve por stdout (`image2pipe`, MJPEG).
 - Para recompilar, matar antes el `dllhost.exe` que tenga la DLL cargada
@@ -42,6 +51,14 @@ o compílalo con `.\build-installer.ps1`. Ejecútalo (pedirá admin) y listo.
 > **Al desinstalar se restaura el handler que hubiera antes**, el que hubiera
 > en ese equipo: al instalar se guarda el handler previo de esa máquina y el
 > desinstalador lo repone tal cual (si no hubiera backup, el de Microsoft).
+
+## Extensiones registradas
+
+El instalador registra el proveedor para `.mp4`, `.mov`, `.mkv`, `.m4v`,
+`.webm`, `.avi`, `.wmv`, `.mpg`, `.mpeg`, `.3gp`, `.ts` y `.m2ts` (el proveedor
+alimenta a FFmpeg por contenido, no por extensión; al desinstalar se restaura
+el handler previo de cada extensión). Con script puedes acotar la lista:
+`.\install.ps1 -Extensions mp4,mov,mkv`.
 
 ## Compilando
 

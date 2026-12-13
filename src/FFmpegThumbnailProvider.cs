@@ -96,10 +96,21 @@ namespace FFmpegThumbnailer
                         fs.Write(head, 0, head.Length);
                         if (!moovInHead)
                         {
-                            byte[] tail = ReadRange(pstream, total - HeadTailBytes, HeadTailBytes);
-                            int moovStart, moovLen;
-                            if (FindMoov(tail, out moovStart, out moovLen))
-                                fs.Write(tail, moovStart, moovLen);
+                            // El moov de un video larguisimo puede pasar de la
+                            // cola inicial: se amplia por pasos (16/64/256 MB),
+                            // nunca hasta el archivo entero.
+                            long[] tailSizes = new long[] { HeadTailBytes, 64L * 1024 * 1024, 256L * 1024 * 1024 };
+                            foreach (long tailSize in tailSizes)
+                            {
+                                if (tailSize >= total) break;
+                                byte[] tail = ReadRange(pstream, total - tailSize, tailSize);
+                                int moovStart, moovLen;
+                                if (FindMoov(tail, out moovStart, out moovLen))
+                                {
+                                    fs.Write(tail, moovStart, moovLen);
+                                    break;
+                                }
+                            }
                         }
                     }
                     else
