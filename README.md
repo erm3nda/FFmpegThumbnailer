@@ -22,6 +22,13 @@ Notas técnicas (el camino que funciona):
 - Para recompilar, matar antes el `dllhost.exe` que tenga la DLL cargada
   (`handle -p dllhost FFmpegThumbnailer.dll`, Sysinternals).
 
+## Consumo de memoria
+
+En la prueba realizada, el gasto de RAM llegó a un **pico de 254 MB**. Las
+miniaturas se procesan **en cola**, así que ese pico no se incrementa por
+muchas que haya en la carpeta: con más vídeos solo tarda más en completar
+la cola, sin que sea un problema de rendimiento.
+
 ## Requisitos
 
 Windows 10/11 x64, .NET Framework 4.x (incluido) y **`ffmpeg.exe` instalado**
