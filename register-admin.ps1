@@ -2,6 +2,10 @@
 # - Guarda el handler original de HKLM\.mp4 en backup-handler-original.txt (solo si aun es el de Microsoft)
 # - RegAsm /codebase (registra el CLSID en HKLM)
 # - HKLM\SOFTWARE\Classes\.mp4\ShellEx\{e357fccd-...} -> nuestro CLSID
+param(
+  [string]$DllPath,
+  [string[]]$Extensions = @('mp4')
+)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $log  = Join-Path $root 'admin-register.log'
@@ -11,15 +15,20 @@ L "inicio $(Get-Date -Format o) usuario=$env:USERNAME"
 $clsid    = '{BA7D6D24-8022-406D-847C-141FC47427BD}'
 $thumbIid = '{e357fccd-a995-4576-b01f-234630154e96}'
 
-$key = "HKLM:\SOFTWARE\Classes\.mp4\ShellEx\$thumbIid"
-$orig = (Get-ItemProperty $key -ErrorAction SilentlyContinue).'(default)'
-L "handler HKLM actual: $orig"
-if ($orig -like '{9DBD2C50*') {
-    $orig | Set-Content (Join-Path $root 'backup-handler-original.txt') -Encoding UTF8
-    L "backup guardado: $orig"
+foreach ($ext in $Extensions) {
+    $key = "HKLM:\SOFTWARE\Classes\.$ext\ShellEx\$thumbIid"
+    New-Item -Path $key -Force | Out-Null
+    $orig = (Get-ItemProperty $key -ErrorAction SilentlyContinue).'(default)'
+    L "handler HKLM actual .$ext : $orig"
+    if ($orig -like '{9DBD2C50*') {
+        $orig | Set-Content (Join-Path $root "backup-handler-original.$ext.txt") -Encoding UTF8
+        if ($ext -eq 'mp4') { $orig | Set-Content (Join-Path $root 'backup-handler-original.txt') -Encoding UTF8 }
+        L "backup guardado .$ext : $orig"
+    }
 }
 
-$dll = Join-Path $root 'FFmpegThumbnailer.dll'
+$dll = if ($DllPath) { $DllPath } else { Join-Path $root 'FFmpegThumbnailer.dll' }
+if (-not (Test-Path $dll)) { L "ERROR no existe la DLL: $dll"; exit 1 }
 $ErrorActionPreference = 'Continue'
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll /codebase
 $rc = $LASTEXITCODE
@@ -27,8 +36,11 @@ $ErrorActionPreference = 'Stop'
 L "RegAsm exit=$rc"
 if ($rc -ne 0) { L "ERROR RegAsm exit=$rc"; exit 1 }
 
-Set-ItemProperty -Path $key -Name '(default)' -Value $clsid
-L "ShellEx .mp4 (HKLM) -> $clsid"
+foreach ($ext in $Extensions) {
+    $key = "HKLM:\SOFTWARE\Classes\.$ext\ShellEx\$thumbIid"
+    Set-ItemProperty -Path $key -Name '(default)' -Value $clsid
+    L "ShellEx .$ext (HKLM) -> $clsid"
+}
 
 # Import manual del .reg de RegAsm en HKLM (el CLSID de RegAsm /codebase no quedo en HKLM en esta maquina)
 $tmpReg = Join-Path $root 'regasm-export.reg'

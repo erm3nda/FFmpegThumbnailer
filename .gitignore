@@ -8,3 +8,5 @@ test/sample2/
 admin-*.log
 registro-*.reg
 regasm-export.reg
+
+dist/
