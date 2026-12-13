@@ -49,6 +49,28 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
   la activación COM devuelve falsos `CLASSNOTREG` incluso con clases del
   sistema, y `Sysnative` no resuelve desde PowerShell de 32 bits.
 
+## Muestras de prueba
+
+En `test\probes\samples\` van dos copias de las mismas muestras (HEVC
+recortados a 5 s, ~0,4 MB cada uno; entre los cuatro, ~1,6 MB):
+
+- `no-thumbnail\` — carpeta que **nunca se ha abierto** en Explorer: nadie ha
+  invocado al generador de miniaturas para estos ficheros.
+- `thumbnail\` — las mismas copias, pero la carpeta sí se abrió y el
+  proveedor generó las miniaturas.
+
+Ojo al matiz: la miniatura no va dentro del fichero (queda en la caché
+`thumbcache` de Windows de quien abre la carpeta), así que en otro ordenador
+ambas carpetas parten sin miniatura… hasta que abres `thumbnail\` con el
+proveedor instalado y salta la generación. Sin el proveedor, verás iconos
+genéricos en ambas, que es justo el problema original.
+
+Para rehacer las muestras con un vídeo tuyo, en tu ordenador:
+
+```powershell
+.\test\probes\generar-muestras.ps1 -SourceVideo C:\ruta\a\tu-video.mp4
+```
+
 ## Instalación
 
 Lo primero que busca cualquiera: **hay instalador**.

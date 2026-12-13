@@ -1,10 +1,8 @@
-*.dll
+﻿*.dll
 *.exe
 *.reg
 *.log
 logs/
-test/probes/samples/no-thumbnail/*.mp4
-test/probes/samples/thumbnail/*.mp4
 admin-*.log
 registro-*.reg
 regasm-export.reg
@@ -12,3 +10,4 @@ regasm-export.reg
 dist/
 
 bin/
+
