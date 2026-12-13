@@ -100,6 +100,15 @@ vídeo tuyo: `.\test\probes\generar-muestras.ps1 -SourceVideo C:\ruta\video.mp4`
 Si una miniatura vieja no se regenera, su fallo puede estar cacheado:
 renombra el archivo o limpia `thumbcache_*.db` para forzar regeneración.
 
+Dos cosas de Explorer que hay que saber: en vista **Detalles** (o Lista) no
+pide miniaturas nunca — hay que pasar la carpeta a una vista de iconos (los
+botones de la barra de estado; el atajo `Ctrl+Mayús+número` no existe en
+Windows 11) — y las pide por tandas de lo visible, así que si quedan iconos
+genéricos, hacer scroll, pulsar F5 o reentrar en la carpeta fuerza el resto.
+Probar el proveedor por código (`TestProvider`) no rellena la caché de
+Explorer: la miniatura solo se cachea cuando Explorer la pide en una vista
+de iconos.
+
 ## Licencia
 
 MIT — ver `LICENSE`. Sin binarios de terceros incluidos: FFmpeg se invoca
