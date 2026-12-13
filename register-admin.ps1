@@ -21,7 +21,9 @@ foreach ($ext in $Extensions) {
     New-Item -Path $key -Force | Out-Null
     $orig = (Get-ItemProperty $key -ErrorAction SilentlyContinue).'(default)'
     L "handler HKLM actual .$ext : $orig"
-    if ($orig -like '{9DBD2C50*') {
+    # Backup = el handler que haya AHORA en esta maquina (lo que sea, de quien sea),
+    # salvo que ya seamos nosotros (reinstalacion): en ese caso se conserva el backup existente.
+    if ($orig -and $orig -ne $clsid) {
         $orig | Set-Content (Join-Path $root "backup-handler-original.$ext.txt") -Encoding UTF8
         if ($ext -eq 'mp4') { $orig | Set-Content (Join-Path $root 'backup-handler-original.txt') -Encoding UTF8 }
         L "backup guardado .$ext : $orig"

@@ -15,7 +15,7 @@ $thumbIid = '{e357fccd-a995-4576-b01f-234630154e96}'
 $origPath = 'HKLM:\SOFTWARE\Classes\.mp4\ShellEx\' + $thumbIid
 $orig = (Get-ItemProperty $origPath -ErrorAction SilentlyContinue).'(default)'
 $bkFile = Join-Path $root 'backup-handler-original.txt'
-if ($orig -like '{9DBD2C50*') { $orig | Set-Content $bkFile -Encoding UTF8 }
+if ($orig -and $orig -ne $clsid) { $orig | Set-Content $bkFile -Encoding UTF8 }
 elseif (-not (Test-Path $bkFile)) { '{9DBD2C50-62AD-11D0-B806-00C04FD706EC}' | Set-Content $bkFile -Encoding UTF8 }
 Write-Host "Handler original (HKCR, intacto): $orig"
 
