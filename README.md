@@ -16,7 +16,9 @@ antes salían como icono de VLC.
 Notas técnicas (el camino que funciona):
 - El stream se vuelca **síncronamente** a un temporal en
   `C:\Users\Public\Documents\FFmpegThumbnailer\` (etiqueta baja: el host de
-  miniaturas corre en low-integrity y no puede escribir en %TEMP%).
+  miniaturas corre en low-integrity y no puede escribir en %TEMP%). Si supera
+  ~96 MB no se copia entero (un 9 GB tardaba ~1 min): solo los primeros 16 MB
+  (con el `mdat` recortado a lo presente) y el `moov` extraído de la cola.
 - FFmpeg recibe ese archivo, no un pipe por stdin desde otro hilo (eso
   deadlockea en el surrogate); la imagen vuelve por stdout (`image2pipe`, MJPEG).
 - Para recompilar, matar antes el `dllhost.exe` que tenga la DLL cargada

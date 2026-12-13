@@ -17,7 +17,7 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     exit
 }
 
-$extArgs = @('-Extensions') + $Extensions
+$extArgs = @{ Extensions = $Extensions }
 if (-not $NoBuild -and (Test-Path (Join-Path $PSScriptRoot 'src\FFmpegThumbnailProvider.cs'))) {
     & (Join-Path $PSScriptRoot 'build.ps1')
 }
