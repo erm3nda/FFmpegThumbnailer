@@ -45,7 +45,28 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
 - `test\probes\com_probe.vbs` — activación COM desde proceso nativo (VBScript):
   los tests dentro de procesos .NET/Python dan falsos `CLASSNOTREG`.
 
-## Uso
+## Instalación
+
+Lo primero que busca cualquiera: **hay instalador**.
+
+- Descarga `FFmpegThumbnailerSetup.exe` desde
+  [Releases](releases/latest/download/FFmpegThumbnailerSetup.exe) (este enlace
+  es relativo: funcionará en cuanto el repositorio `FFmpegThumbnailer` esté
+  publicado en GitHub y exista la primera Release) o compílalo tú con
+  `.\build-installer.ps1`.
+- Ejecútalo (pedirá permisos de administrador) y listo: los `.mp4` —incluido
+  HEVC— ya enseñarán miniatura en Explorer.
+- Requisito: tener `ffmpeg.exe` instalado (no se incluye; ver Requisitos).
+
+> **Al desinstalar se restaura el handler que hubiera antes**, el que hubiera
+> en ese equipo: al instalar se guarda una copia del handler previo de esa
+> máquina (`backup-handler-original.txt` en la carpeta de instalación) y el
+> desinstalador lo repone tal cual. Si no hubiera backup, se restaura el
+> handler de Microsoft por defecto.
+
+## Compilando
+
+Para compilar desde código e instalar a mano:
 
 ```powershell
 .\build.ps1          # compila bin\FFmpegThumbnailer.dll y bin\TestProvider.exe
@@ -53,9 +74,7 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
 .\register-admin.ps1 # registro HKLM (UAC) - el que usa Explorer
 ```
 
-O con el instalador: `.\install.ps1` (portable, se eleva solo) o
-`dist\FFmpegThumbnailerSetup.exe` (Setup NSIS, si lo has compilado con
-`.\build-installer.ps1`).
+O con el instalador portable por script: `.\install.ps1` (se eleva solo).
 
 Log del proveedor (multi-ruta, el host de miniaturas corre con integridad baja):
 `C:\Users\Public\Documents\FFmpegThumbnailer.log`, `<carpeta dll>\logs\provider.log`, `%TEMP%\FFmpegThumbnailer\provider.log`.
