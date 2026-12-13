@@ -10,3 +10,5 @@ registro-*.reg
 regasm-export.reg
 
 dist/
+
+bin/

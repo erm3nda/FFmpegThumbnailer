@@ -1,4 +1,4 @@
-; FFmpegThumbnailer - instalador NSIS (todo nativo, sin PowerShell hijo)
+﻿; FFmpegThumbnailer - instalador NSIS (todo nativo, sin PowerShell hijo)
 ; Compilar con: ..\build-installer.ps1
 Unicode true
 SetCompressor /SOLID lzma
@@ -43,7 +43,7 @@ Section "FFmpegThumbnailer (requerido)" SecMain
   ExecWait '"$SYSDIR\taskkill.exe" /F /IM dllhost.exe'
   Sleep 300
   SetOutPath "$INSTDIR"
-  File "..\FFmpegThumbnailer.dll"
+  File "..\bin\FFmpegThumbnailer.dll"
   File "..\README.md"
   WriteRegStr HKLM "Software\FFmpegThumbnailer" "InstallDir" "$INSTDIR"
 
@@ -148,3 +148,4 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
   DetailPrint "Desinstalado. Explorer vuelve a usar su handler original para .mp4."
 SectionEnd
+

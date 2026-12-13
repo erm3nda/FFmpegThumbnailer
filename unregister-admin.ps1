@@ -1,4 +1,4 @@
-# Deshace register-admin.ps1 (HKLM): restaura el handler original de Microsoft
+﻿# Deshace register-admin.ps1 (HKLM): restaura el handler original de Microsoft
 # para .mp4 y elimina el CLSID/ProgId de FFmpegThumbnailer de HKLM.
 # Ejecutar elevado (lo lanza desinstalar.ps1 o RunAs manual).
 param(
@@ -7,7 +7,8 @@ param(
 )
 $ErrorActionPreference = 'Continue'
 $root = $PSScriptRoot
-$log  = Join-Path $root 'admin-unregister.log'
+$log  = Join-Path $root 'logs\admin-unregister.log'
+New-Item -ItemType Directory -Force (Join-Path $root 'logs') | Out-Null
 function L($m) { $m | Tee-Object -FilePath $log -Append }
 
 $clsid    = '{BA7D6D24-8022-406D-847C-141FC47427BD}'
@@ -22,9 +23,11 @@ foreach ($ext in $Extensions) {
     L "ShellEx .$ext (HKLM) restaurado a $orig"
 }
 
-$dll = if ($DllPath) { $DllPath } else { Join-Path $root 'FFmpegThumbnailer.dll' }
+$dll = if ($DllPath) { $DllPath } else { Join-Path $root 'bin\FFmpegThumbnailer.dll' }
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll /unregister
 L "RegAsm /unregister exit=$LASTEXITCODE"
 Remove-Item "HKLM:\SOFTWARE\Classes\CLSID\$clsid" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item "HKLM:\SOFTWARE\Classes\FFmpegThumbnailer.FFmpegThumbnailProvider" -Recurse -Force -ErrorAction SilentlyContinue
 L "OK $(Get-Date -Format o)"
+
+

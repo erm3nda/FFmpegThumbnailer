@@ -1,4 +1,4 @@
-# Registro como administrador (HKLM), igual que cualquier instalador de shell extensions.
+﻿# Registro como administrador (HKLM), igual que cualquier instalador de shell extensions.
 # - Guarda el handler original de HKLM\.mp4 en backup-handler-original.txt (solo si aun es el de Microsoft)
 # - RegAsm /codebase (registra el CLSID en HKLM)
 # - HKLM\SOFTWARE\Classes\.mp4\ShellEx\{e357fccd-...} -> nuestro CLSID
@@ -8,7 +8,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$log  = Join-Path $root 'admin-register.log'
+$log  = Join-Path $root 'logs\admin-register.log'
+New-Item -ItemType Directory -Force (Join-Path $root 'logs') | Out-Null
 function L($m) { $m | Tee-Object -FilePath $log -Append }
 
 L "inicio $(Get-Date -Format o) usuario=$env:USERNAME"
@@ -27,7 +28,7 @@ foreach ($ext in $Extensions) {
     }
 }
 
-$dll = if ($DllPath) { $DllPath } else { Join-Path $root 'FFmpegThumbnailer.dll' }
+$dll = if ($DllPath) { $DllPath } else { Join-Path $root 'bin\FFmpegThumbnailer.dll' }
 if (-not (Test-Path $dll)) { L "ERROR no existe la DLL: $dll"; exit 1 }
 $ErrorActionPreference = 'Continue'
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll /codebase
@@ -43,11 +44,11 @@ foreach ($ext in $Extensions) {
 }
 
 # Import manual del .reg de RegAsm en HKLM (el CLSID de RegAsm /codebase no quedo en HKLM en esta maquina)
-$tmpReg = Join-Path $root 'regasm-export.reg'
+$tmpReg = Join-Path $root 'logs\regasm-export.reg'
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll "/regfile:$tmpReg" /codebase | Out-Null
 $reg = Get-Content $tmpReg -Raw
 $reg = $reg -replace '\[HKEY_CLASSES_ROOT\\', '[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\'
-$hklmReg = Join-Path $root 'registro-hklm.reg'
+$hklmReg = Join-Path $root 'logs\registro-hklm.reg'
 Set-Content $hklmReg $reg -Encoding Unicode
 & regedit.exe /s $hklmReg
 L "reg import HKLM exit=$LASTEXITCODE"
@@ -64,3 +65,7 @@ if (-not (Test-Path $pubLog)) { New-Item $pubLog -ItemType File | Out-Null }
 & icacls.exe $pubLog /setintegritylevel '(OI)(CI)L' | Out-Null
 L "Public temp preparada: $pubDir"
 L "OK $(Get-Date -Format o)"
+
+
+
+
