@@ -18,11 +18,11 @@ OutFile "..\dist\FFmpegThumbnailerSetup.exe"
 InstallDir "$PROGRAMFILES64\FFmpegThumbnailer"
 InstallDirRegKey HKLM "Software\FFmpegThumbnailer" "InstallDir"
 
-VIProductVersion "1.0.0.0"
+VIProductVersion "1.0.1.0"
 VIAddVersionKey "ProductName" "FFmpegThumbnailer"
 VIAddVersionKey "FileDescription" "Proveedor de miniaturas de video para Explorer via FFmpeg"
 VIAddVersionKey "CompanyName" "FFmpegThumbnailer (proyecto local)"
-VIAddVersionKey "FileVersion" "1.0.0.0"
+VIAddVersionKey "FileVersion" "1.0.1.0"
 VIAddVersionKey "LegalCopyright" "Proyecto local"
 
 !define CLSID "{BA7D6D24-8022-406D-847C-141FC47427BD}"
@@ -157,7 +157,7 @@ Section "FFmpegThumbnailer (requerido)" SecMain
   CreateShortcut "$SMPROGRAMS\FFmpegThumbnailer\Desinstalar FFmpegThumbnailer.lnk" "$INSTDIR\uninstall.exe"
 
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "DisplayName" "FFmpegThumbnailer"
-  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "DisplayVersion" "1.0.0"
+  WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "DisplayVersion" "1.0.1"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "Publisher" "FFmpegThumbnailer (proyecto local)"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "InstallLocation" "$INSTDIR"
   WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\FFmpegThumbnailer" "UninstallString" '"$INSTDIR\uninstall.exe"'
