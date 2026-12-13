@@ -1,0 +1,10 @@
+*.dll
+*.exe
+*.reg
+*.log
+logs/
+test/sample/
+test/sample2/
+admin-*.log
+registro-*.reg
+regasm-export.reg

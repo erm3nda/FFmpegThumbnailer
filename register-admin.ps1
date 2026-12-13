@@ -1,0 +1,54 @@
+# Registro como administrador (HKLM), igual que cualquier instalador de shell extensions.
+# - Guarda el handler original de HKLM\.mp4 en backup-handler-original.txt (solo si aun es el de Microsoft)
+# - RegAsm /codebase (registra el CLSID en HKLM)
+# - HKLM\SOFTWARE\Classes\.mp4\ShellEx\{e357fccd-...} -> nuestro CLSID
+$ErrorActionPreference = 'Stop'
+$root = $PSScriptRoot
+$log  = Join-Path $root 'admin-register.log'
+function L($m) { $m | Tee-Object -FilePath $log -Append }
+
+L "inicio $(Get-Date -Format o) usuario=$env:USERNAME"
+$clsid    = '{BA7D6D24-8022-406D-847C-141FC47427BD}'
+$thumbIid = '{e357fccd-a995-4576-b01f-234630154e96}'
+
+$key = "HKLM:\SOFTWARE\Classes\.mp4\ShellEx\$thumbIid"
+$orig = (Get-ItemProperty $key -ErrorAction SilentlyContinue).'(default)'
+L "handler HKLM actual: $orig"
+if ($orig -like '{9DBD2C50*') {
+    $orig | Set-Content (Join-Path $root 'backup-handler-original.txt') -Encoding UTF8
+    L "backup guardado: $orig"
+}
+
+$dll = Join-Path $root 'FFmpegThumbnailer.dll'
+$ErrorActionPreference = 'Continue'
+& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll /codebase
+$rc = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+L "RegAsm exit=$rc"
+if ($rc -ne 0) { L "ERROR RegAsm exit=$rc"; exit 1 }
+
+Set-ItemProperty -Path $key -Name '(default)' -Value $clsid
+L "ShellEx .mp4 (HKLM) -> $clsid"
+
+# Import manual del .reg de RegAsm en HKLM (el CLSID de RegAsm /codebase no quedo en HKLM en esta maquina)
+$tmpReg = Join-Path $root 'regasm-export.reg'
+& 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe' $dll "/regfile:$tmpReg" /codebase | Out-Null
+$reg = Get-Content $tmpReg -Raw
+$reg = $reg -replace '\[HKEY_CLASSES_ROOT\\', '[HKEY_LOCAL_MACHINE\SOFTWARE\Classes\'
+$hklmReg = Join-Path $root 'registro-hklm.reg'
+Set-Content $hklmReg $reg -Encoding Unicode
+& regedit.exe /s $hklmReg
+L "reg import HKLM exit=$LASTEXITCODE"
+L "CLSID existe en HKLM: $(Test-Path 'HKLM:\SOFTWARE\Classes\CLSID\{BA7D6D24-8022-406D-847C-141FC47427BD}')"
+
+# Carpeta temporal publica con etiqueta baja (el host de miniaturas corre low-integrity)
+$pubDir = 'C:\Users\Public\Documents\FFmpegThumbnailer'
+New-Item -ItemType Directory -Force $pubDir | Out-Null
+& icacls.exe $pubDir /grant 'Everyone:M' | Out-Null
+& icacls.exe $pubDir /setintegritylevel '(OI)(CI)L' | Out-Null
+$pubLog = 'C:\Users\Public\Documents\FFmpegThumbnailer.log'
+if (-not (Test-Path $pubLog)) { New-Item $pubLog -ItemType File | Out-Null }
+& icacls.exe $pubLog /grant 'Everyone:M' | Out-Null
+& icacls.exe $pubLog /setintegritylevel '(OI)(CI)L' | Out-Null
+L "Public temp preparada: $pubDir"
+L "OK $(Get-Date -Format o)"
