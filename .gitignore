@@ -3,8 +3,7 @@
 *.reg
 *.log
 logs/
-test/sample/
-test/sample2/
+test/probes/samples-vacias/
 admin-*.log
 registro-*.reg
 regasm-export.reg

@@ -42,8 +42,12 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
   Implementa stream y archivo; la imagen sale por `image2pipe` (mjpeg) y se
   devuelve como `HBITMAP` 32bpp (`WTSAT_RGB`).
 - `src\TestProvider.cs` — prueba directa sin Explorer (+ modo `--com` por CLSID).
-- `test\probes\com_probe.vbs` — activación COM desde proceso nativo (VBScript):
-  los tests dentro de procesos .NET/Python dan falsos `CLASSNOTREG`.
+- `test\probes\` — sondas de diagnóstico, como ejemplo para quien quiera
+  trastear: `com_probe.vbs` es la que funciona (activación COM desde proceso
+  nativo); las de Python (`com_probe.py`, `com_probe2.py`) y `sysnative_probe.ps1`
+  quedan como registro de callejones sin salida — desde procesos .NET/Python
+  la activación COM devuelve falsos `CLASSNOTREG` incluso con clases del
+  sistema, y `Sysnative` no resuelve desde PowerShell de 32 bits.
 
 ## Instalación
 
