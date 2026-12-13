@@ -1,13 +1,19 @@
 ﻿# FFmpegThumbnailer
 
 Proveedor de miniaturas para el Explorador de Windows (`.mp4`) que usa
-`ffmpeg.exe` como subproceso y captura un fotograma JPEG por stdout.
+`ffmpeg.exe` como subproceso externo y captura un fotograma JPEG por stdout.
 
-**Verificado en esta mÃ¡quina:** los 54 vÃ­deos de `Videos\Driving` enseÃ±an
-miniatura, incluidos los 15 HEVC que antes salÃ­an como icono de VLC.
+> **Nota de origen:** esto lo ha hecho una IA — Muse Ember 1.1 Free, vía
+> OpenCode — en apenas media hora, a petición de un humano que no estaba
+> dispuesto a pagar los ~2 € de la extensión HEVC de la Microsoft Store.
+> El humano puso la idea y las ganas de pelearse con el registro de Windows;
+> el código lo escribió la IA. Y funciona.
+
+**Verificado en esta máquina:** los 54 vídeos de `Videos\Driving` enseñan
+miniatura, incluidos los 15 HEVC que antes salían como icono de VLC.
 
 Camino que funciona (tras dos intentos muertos):
-1. `IInitializeWithStream` vuelca el stream **sÃ­ncronamente** a un temporal en
+1. `IInitializeWithStream` vuelca el stream **síncronamente** a un temporal en
    `C:\Users\Public\Documents\FFmpegThumbnailer\` (etiqueta de integridad baja;
    el host de miniaturas corre en low-integrity y no puede escribir en %TEMP%).
 2. `GetThumbnail` lanza FFmpeg con ese archivo como entrada (nada de bombear
@@ -16,20 +22,27 @@ Camino que funciona (tras dos intentos muertos):
 3. Para recompilar hay que matar el `dllhost.exe` surrogate que tiene la DLL
    cargada (Handle de Sysinternals: `handle -p dllhost FFmpegThumbnailer.dll`).
 
-Motivo: Windows no trae decodificador HEVC en esta mÃ¡quina, asÃ­ que los
-`.mp4` HEVC no enseÃ±an miniatura. FFmpeg sÃ­ los decodifica (medido: ~100-150 ms
+Motivo: Windows no trae decodificador HEVC en esta máquina, así que los
+`.mp4` HEVC no enseñan miniatura. FFmpeg sí los decodifica (medido: ~100-150 ms
 por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
+
+## Requisitos
+
+- Windows 10/11 (x64) y .NET Framework 4.x (incluido en Windows).
+- **`ffmpeg.exe` instalado** (este proyecto **no** incluye el binario de
+  FFmpeg: solo lo invoca). Se busca en este orden: variable
+  `FFMPEG_THUMBNAILER_FFMPEG`, `C:\Windows\System32\ffmpeg.exe`, y el `PATH`.
 
 ## Piezas
 
-- `src\Interfaces.cs` â€” `IThumbnailProvider` {e357fccd-...},
+- `src\Interfaces.cs` — `IThumbnailProvider` {e357fccd-...},
   `IInitializeWithStream` {b824b49d-...}, `IInitializeWithFile` {b7d14566-...}
   (GUIDs verificados contra los IDL de Wine / cabeceras de Windows).
-- `src\FFmpegThumbnailProvider.cs` â€” CLSID {BA7D6D24-8022-406D-847C-141FC47427BD}.
+- `src\FFmpegThumbnailProvider.cs` — CLSID {BA7D6D24-8022-406D-847C-141FC47427BD}.
   Implementa stream y archivo; la imagen sale por `image2pipe` (mjpeg) y se
   devuelve como `HBITMAP` 32bpp (`WTSAT_RGB`).
-- `src\TestProvider.cs` â€” prueba directa sin Explorer (+ modo `--com` por CLSID).
-- `test\probes\com_probe.vbs` â€” activaciÃ³n COM desde proceso nativo (VBScript):
+- `src\TestProvider.cs` — prueba directa sin Explorer (+ modo `--com` por CLSID).
+- `test\probes\com_probe.vbs` — activación COM desde proceso nativo (VBScript):
   los tests dentro de procesos .NET/Python dan falsos `CLASSNOTREG`.
 
 ## Uso
@@ -39,6 +52,10 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
 .\register.ps1       # registro por usuario (HKCU) - puede no bastar
 .\register-admin.ps1 # registro HKLM (UAC) - el que usa Explorer
 ```
+
+O con el instalador: `.\install.ps1` (portable, se eleva solo) o
+`dist\FFmpegThumbnailerSetup.exe` (Setup NSIS, si lo has compilado con
+`.\build-installer.ps1`).
 
 Log del proveedor (multi-ruta, el host de miniaturas corre con integridad baja):
 `C:\Users\Public\Documents\FFmpegThumbnailer.log`, `<carpeta dll>\logs\provider.log`, `%TEMP%\FFmpegThumbnailer\provider.log`.
@@ -50,12 +67,16 @@ Log del proveedor (multi-ruta, el host de miniaturas corre con integridad baja):
 .\unregister-admin.ps1  # elevado: restaura el handler de Microsoft en HKLM y desregistra
 ```
 
-El handler original de Microsoft (`{9DBD2C50-62AD-11D0-B806-00C04FD706EC}`)
-queda guardado en `backup-handler-original.txt` antes de tocar HKLM.
+El handler que había antes de instalar queda guardado en
+`backup-handler-original.txt` (en la carpeta de instalación) antes de tocar
+HKLM, y el desinstalador lo restaura tal cual estaba en esa máquina.
 
-HUD: si Explorer no regenera, las miniaturas fallidas pueden estar cacheadas;
+Nota: si Explorer no regenera, las miniaturas fallidas pueden estar cacheadas;
 una copia nueva del archivo (nombre distinto) o limpiar `thumbcache_*.db`
-fuerzan regeneraciÃ³n.
+fuerzan regeneración.
 
+## Licencia
 
-
+MIT — ver `LICENSE`. Sin binarios de terceros incluidos: FFmpeg se invoca
+como programa externo instalado por el usuario, así que no se arrastran sus
+licencias.
