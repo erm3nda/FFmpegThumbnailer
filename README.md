@@ -51,21 +51,12 @@ por miniatura a 256 px, y Explorer cachea el resultado en `thumbcache`).
 
 ## Muestras de prueba
 
-En `test\probes\samples\` van dos copias de las mismas muestras (HEVC
-recortados a 5 s, ~0,4 MB cada uno; entre los cuatro, ~1,6 MB):
+En `test\probes\samples\` hay un solo vídeo de ejemplo (`muestra.mp4`, HEVC
+720p de 8 s, ~4 MB) para probar la generación de miniaturas: se abre esta
+carpeta en Explorer con el proveedor instalado y enseña fotograma; sin
+proveedor se ve el icono genérico, que es el problema original.
 
-- `no-thumbnail\` — carpeta que **nunca se ha abierto** en Explorer: nadie ha
-  invocado al generador de miniaturas para estos ficheros.
-- `thumbnail\` — las mismas copias, pero la carpeta sí se abrió y el
-  proveedor generó las miniaturas.
-
-Ojo al matiz: la miniatura no va dentro del fichero (queda en la caché
-`thumbcache` de Windows de quien abre la carpeta), así que en otro ordenador
-ambas carpetas parten sin miniatura… hasta que abres `thumbnail\` con el
-proveedor instalado y salta la generación. Sin el proveedor, verás iconos
-genéricos en ambas, que es justo el problema original.
-
-Para rehacer las muestras con un vídeo tuyo, en tu ordenador:
+Para regenerarlo con un vídeo tuyo, en tu ordenador:
 
 ```powershell
 .\test\probes\generar-muestras.ps1 -SourceVideo C:\ruta\a\tu-video.mp4
